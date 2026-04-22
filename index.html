@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Form Penilaian Ujian</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0f1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d45;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --success: #10b981;
+      --danger: #f43f5e;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --font: 'Sora', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,212,255,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 90%, rgba(124,58,237,0.08) 0%, transparent 60%);
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .header {
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(0,212,255,0.3);
+      padding: 0.3rem 0.9rem;
+      border-radius: 100px;
+      margin-bottom: 1.2rem;
+      background: rgba(0,212,255,0.05);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.5;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    label .icon {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .btn {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    /* ── Result ── */
+    .result {
+      display: none;
+      margin-top: 2rem;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      padding: 1.2rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .result-header .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.7;
+    }
+
+    .result.lulus .result-header  { background: linear-gradient(135deg, #065f46, #10b981); }
+    .result.remedial .result-header { background: linear-gradient(135deg, #7f1d1d, #f43f5e); }
+
+    .result-body {
+      background: var(--surface2);
+      padding: 1.5rem;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+
+    .result-row .key {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .result-row .val { font-weight: 600; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .status-badge.lulus {
+      background: rgba(16,185,129,0.15);
+      color: var(--success);
+      border: 1px solid rgba(16,185,129,0.3);
+    }
+
+    .status-badge.remedial {
+      background: rgba(244,63,94,0.15);
+      color: var(--danger);
+      border: 1px solid rgba(244,63,94,0.3);
+    }
+
+    .score-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-top: 0.4rem;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .reset-btn {
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .reset-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.78rem;
+      margin-top: 0.4rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="badge">// Struktur Kendali &amp; Form Processing</div>
+    <h1>Form Penilaian Ujian</h1>
+    <p class="subtitle">Masukkan data siswa untuk melihat hasil evaluasi</p>
+  </div>
+
+  <div class="card">
+    <div class="form-group">
+      <label><span class="icon"></span> Nama Siswa</label>
+      <input type="text" id="nama" placeholder="Contoh: Budi Santoso" />
+      <span class="error-msg" id="err-nama">Nama wajib diisi.</span>
+    </div>
+
+    <div class="form-group">
+      <label><span class="icon"></span> Alamat Email</label>
+      <input type="email" id="email" placeholder="contoh@email.com" />
+      <span class="error-msg" id="err-email">Email tidak valid.</span>
+    </div>
+
+    <div class="form-group">
+      <label><span class="icon"></span> Nilai Ujian</label>
+      <input type="number" id="nilai" placeholder="0 – 100" min="0" max="100" />
+      <span class="error-msg" id="err-nilai">Masukkan nilai antara 0 dan 100.</span>
+    </div>
+
+    <button class="btn" onclick="prosesForm()">Proses &amp; Tampilkan Hasil</button>
+
+    <!-- Result -->
+    <div class="result" id="result">
+      <div class="result-header" id="result-header">
+        <span class="dot"></span>
+        <span id="result-title"></span>
+      </div>
+      <div class="result-body">
+        <div class="result-row">
+          <span class="key">Nama</span>
+          <span class="val" id="out-nama"></span>
+        </div>
+        <div class="result-row">
+          <span class="key">Email</span>
+          <span class="val" id="out-email"></span>
+        </div>
+        <div class="result-row">
+          <span class="key">Nilai Ujian</span>
+          <span class="val">
+            <span id="out-nilai"></span>
+            <div class="score-bar" style="width:140px">
+              <div class="score-fill" id="score-fill"></div>
+            </div>
+          </span>
+        </div>
+        <div class="result-row">
+          <span class="key">Status</span>
+          <span class="val">
+            <span class="status-badge" id="out-status"></span>
+          </span>
+        </div>
+      </div>
+      <button class="reset-btn" onclick="resetForm()">↩ Isi Ulang Form</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function validEmail(e) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  }
+
+  function showErr(id, show) {
+    document.getElementById(id).style.display = show ? 'block' : 'none';
+  }
+
+  function prosesForm() {
+    const nama  = document.getElementById('nama').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const nilaiRaw = document.getElementById('nilai').value.trim();
+    const nilai = parseFloat(nilaiRaw);
+
+    let valid = true;
+
+    // Validasi
+    if (!nama) { showErr('err-nama', true); valid = false; }
+    else showErr('err-nama', false);
+
+    if (!email || !validEmail(email)) { showErr('err-email', true); valid = false; }
+    else showErr('err-email', false);
+
+    if (nilaiRaw === '' || isNaN(nilai) || nilai < 0 || nilai > 100) {
+      showErr('err-nilai', true); valid = false;
+    } else showErr('err-nilai', false);
+
+    if (!valid) return;
+
+    // ── Struktur Kendali ──
+    let status, keterangan;
+    if (nilai > 70) {
+      status = 'Lulus';
+    } else {
+      status = 'Remedial';
+    }
+
+    // Tampilkan output
+    const resultEl = document.getElementById('result');
+    resultEl.className = 'result ' + status.toLowerCase();
+    resultEl.style.display = 'block';
+
+    document.getElementById('result-title').textContent =
+      status === 'Lulus' ? '✓ Evaluasi Selesai — Lulus' : '⚠ Evaluasi Selesai — Remedial';
+
+    document.getElementById('out-nama').textContent  = nama;
+    document.getElementById('out-email').textContent = email;
+    document.getElementById('out-nilai').textContent = nilai + ' / 100';
+
+    const fillEl = document.getElementById('score-fill');
+    fillEl.style.width = '0%';
+    fillEl.style.background = status === 'Lulus'
+      ? 'linear-gradient(90deg,#10b981,#34d399)'
+      : 'linear-gradient(90deg,#f43f5e,#fb7185)';
+    setTimeout(() => { fillEl.style.width = nilai + '%'; }, 50);
+
+    const statusBadge = document.getElementById('out-status');
+    statusBadge.className = 'status-badge ' + status.toLowerCase();
+    statusBadge.textContent = status === 'Lulus' ? '✓ ' + status : '✗ ' + status;
+
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetForm() {
+    ['nama','email','nilai'].forEach(id => document.getElementById(id).value = '');
+    ['err-nama','err-email','err-nilai'].forEach(id => showErr(id, false));
+    document.getElementById('result').style.display = 'none';
+  }
+</script>
+</body>
+</html>
